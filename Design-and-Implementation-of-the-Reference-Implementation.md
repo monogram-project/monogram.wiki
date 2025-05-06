@@ -24,7 +24,7 @@ Monogram distinguishes the following syntactic roles:
 - Identifiers e.g. `foo`
 - Lightweight brackets `()[]{}`
 - Operators e.g. `+`, `**`
-- Heavyweight brackets a.k.a. forms which come in opening/closing pairs e.g. `for`, `endfor`
+- Heavyweight brackets (a.k.a.) forms which come in opening/closing pairs e.g. `for`, `endfor`
 - Labels e.g. `else:`, `else-if`
 
-
+These roles are dynamically discovered in these early versions of Monogram. 
