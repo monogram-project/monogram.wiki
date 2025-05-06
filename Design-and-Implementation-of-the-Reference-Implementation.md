@@ -58,3 +58,5 @@ class Parser:
 The method `readExprPrec` is the core of the parser, built on `readPrimaryExpr`. The latter is responsible for parsing literals, bracketed expressions and literal expressions.
 
 Heavyweight brackets are responsible for the syntactic richness of Monogram and also most of the complexity of the parser. The first wrinkle is that heavyweight brackets have their contents broken up with labels _but_ inside lightweight brackets there are no labels. So the parser has to keep track of whether it is inside a heavy or light weight brackets at all times. This is achieved by passing a context parameter into both `readExprPrec` and `readPrimaryExpr`.
+
+Inside a heavyweight context, an identifier token immediately followed by a colon-token is classified as a label. Note that 'immediately followed by' means no whitespace between the two tokens, which obviously uses the `FollowedByWhitespace` flag.
