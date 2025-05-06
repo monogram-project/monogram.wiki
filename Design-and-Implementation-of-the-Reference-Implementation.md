@@ -1,0 +1,30 @@
+# Grammar
+
+The grammar of Monogram is, at its core, a simple operator-precedence grammar with expressions that are either simple or bracketed. Brackets come in two versions: heavyweight (like `while` ... `endwhile`) and lightweight (like `[` and `]`). The heavyweight brackets typically play the role of statements and lightweight brackets the role of expressions in programming languages, although these are not hard-and-fast.
+
+The heavyweight brackets can punctuate their content with separators called 'labels' (e.g. `else:`). These help Monogram imitate the more elaborate statement syntax of real programming languages. For example:
+
+```
+if x:
+   f( x )
+else:
+   default
+endif
+```
+
+We allow prefix operators and prefix forms to extend this basic scheme. We interpret an operator as prefix when it occurs in an expression context rather than an operator context. And we mark prefix forms with an `!` and they simply read a sequence of expressions off the input that are terminated by a `;` or newline.
+
+Unfortunately I canot find an elegant way to include postfix operators or forms so they are not supported.
+
+# Syntactic Roles
+
+Monogram distinguishes the following syntactic roles:
+
+- Literals: string and number e.g. `"yes"`, `0`
+- Identifiers e.g. `foo`
+- Lightweight brackets `()[]{}`
+- Operators e.g. `+`, `**`
+- Heavyweight brackets a.k.a. forms which come in opening/closing pairs e.g. `for`, `endfor`
+- Labels e.g. `else:`, `else-if`
+
+
