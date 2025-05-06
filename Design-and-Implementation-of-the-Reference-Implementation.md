@@ -31,7 +31,7 @@ These roles are dynamically discovered in these early versions of Monogram.
 
 # Tokenizer, Classifier, Parser
 
-The monogram tool has a separate tokenization process from parse process. The initial tokenization phase can identify token boundaries but it can only roughly classify the tokens at this stage. In addition we update two flags on the tokens as we go - `PrecedencedByNewline` and `FollowedByWhitespace`.
+The monogram tool has a separate tokenization process from parse process. The initial tokenization phase can identify token boundaries but it can only roughly classify the tokens at this stage. In addition we update two flags on the tokens as we go - `PrecedencedByNewline` and `FollowedByWhitespace`. Furthermore the tokenizer keeps precise track of the boundaries of its tokens.
 
 An intermediate phase is needed to identify the identifiers being used as heavyweight brackets. For example, you cannot know that `def` is a heavyweight bracket matched by `enddef` until you encounter the `enddef`. As a result, the reference implementation makes no attempt to parse-as-it-goes. Instead it reads in the entire input as a string, creates a full array of tokens, classifies the tokens further, and then finally performs a parse.
 
@@ -54,3 +54,7 @@ class Parser:
                 break
         return lhs
 ```
+
+The method `readExprPrec` is the core of the parser, built on `readPrimaryExpr`. The latter is responsible for parsing literals, bracketed expressions and literal expressions.
+
+Heavyweight brackets are responsible for the syntactic richness of Monogram and also most of the complexity of the parser. The first wrinkle is that heavyweight brackets have their contents broken up with labels _but_ inside lightweight brackets there are no labels. So the parser has to keep track of whether it is inside a heavy or light weight brackets at all times. This is achieved by passing a context parameter into both `readExprPrec` and `readPrimaryExpr`.
