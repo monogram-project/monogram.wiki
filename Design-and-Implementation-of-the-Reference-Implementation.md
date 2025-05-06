@@ -35,4 +35,22 @@ The monogram tool has a separate tokenization process from parse process. The in
 
 An intermediate phase is needed to identify the identifiers being used as heavyweight brackets. For example, you cannot know that `def` is a heavyweight bracket matched by `enddef` until you encounter the `enddef`. As a result, the reference implementation makes no attempt to parse-as-it-goes. Instead it reads in the entire input as a string, creates a full array of tokens, classifies the tokens further, and then finally performs a parse.
 
-The intermediate classification pass marks tokens as open/close heavyweight brackets. Additionally it threads all the tokens into a singly-linked list, which simplifies writing token look-aheads involving the flags.
+The intermediate classification pass marks tokens as open/close heavyweight brackets. Additionally it threads all the tokens into a singly-linked list, which simplifies writing predicates that involve look-aheads and the flags. However, even this classification is not entirely final because some classification can only be done in the context of the parse.
+
+The parse phase is written as a recursive descent parser with operator precedence at its core. The overall structure for this is shown below:
+
+```py
+class Parser:
+    def readExprPrec(self, outer_prec: int) -> Node:
+        lhs = self.readPrimaryExpr()
+        while self.hasMoreInput():
+            token = self.peekToken()
+            t_prec = token.precedence()
+            if t_prec <= outer_prec:
+                operator = token.readToken()
+                rhs = self.readExprPrec(t_prec)
+                lhs = OperatorNode(operator, lhs, rhs)
+            else:
+                break
+        return lhs
+```
