@@ -138,3 +138,41 @@ class Node:
         self._children = children if children is not None else []
 ```
 
+Although this is a very flexible data type for an AST it has definite disadvantages relative to a structured type that breaks out all the sub-cases. So instead of having a separate type for different node you have different literal strings, which is a bit messy. Here's the list of strings it uses for node names, option keys and option values.
+
+```go
+const NameForm = "form"
+const NamePart = "part"
+const NameUnit = "unit"
+const NameApply = "apply"
+const NameArguments = "arguments"
+const NameDelimited = "delimited"
+const NameGet = "get"
+const NameIdentifier = "identifier"
+const NameInvoke = "invoke"
+const NameNumber = "number"
+const NameOperator = "operator"
+const NameString = "string"
+const NameJoin = "join"
+const NameJoinLines = "joinlines"
+const NameInterpolate = "interpolation"
+
+const OptionValue = "value"
+const OptionsDecimalValue = "decimal"
+const OptionName = "name"
+const OptionKind = "kind"
+const OptionSeparator = "separator"
+const OptionKeyword = "keyword"
+const OptionSpan = "span"
+const OptionSyntax = "syntax"
+const OptionQuote = "quote"
+const OptionSpecifier = "specifier"
+const OptionSrc = "src"
+
+const ValueInfix = "infix"
+const ValuePrefix = "prefix"
+const ValueSurround = "surround"
+const ValueComma = "comma"
+const ValueSemicolon = "semicolon"
+const ValueUndefined = "undefined"
+```
