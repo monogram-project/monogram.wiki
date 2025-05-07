@@ -64,6 +64,8 @@ The intermediate classification pass marks tokens as open/close heavyweight brac
 
 # Parser
 
+## Core Algorithm
+
 The parse phase is written as a recursive descent parser with operator precedence at its core. The algorithmic structure for this is shown below in Python:
 
 ```py
@@ -84,18 +86,23 @@ class Parser:
 
 The method `readExprPrec` is the core of the parser, built on `readPrimaryExpr`. The latter is responsible for parsing literals, bracketed expressions and literal expressions.
 
-Heavyweight brackets are responsible for the syntactic richness of Monogram and also most of the complexity of the parser. The first wrinkle is that heavyweight brackets have their contents broken up with labels _but_ inside lightweight brackets there are no labels. So the parser has to keep track of whether it is inside a heavy or light weight brackets at all times. This is achieved by passing a context parameter into both `readExprPrec` and `readPrimaryExpr`. This makes the algorithm look a bit more like this:
+Heavyweight brackets are responsible for the syntactic richness of Monogram and also most of the complexity of the parser. The first wrinkle is that heavyweight brackets have their contents broken up with labels _but_ inside lightweight brackets there are no labels. So the parser has to keep track of whether it is inside a heavy or light weight brackets at all times. This is achieved by passing a context parameter into both `readExprPrec` and `readPrimaryExpr`. 
+
+The context parameter consists of a couple of bits, which we ideally want to pass by value rather than reference, to avoid updates leaking out to upper dynamic scopes. So an int with some supporting functions is ideal.
 
 ```py
-
 # Context is passed by value, so in Python would be modelled with 2-bits in an int.
-def insideForm( context ): return context & 0b01
-def setInsideForm( content ): return context | 0b01 
+def insideForm( context ): return (context & 0b01) != 0
+def setInsideForm( content, value: bool ) -> int: return ( context & 0b10 ) | (0b01 if value else 0b00) 
 def acceptNewline( context ): return context & 0b10
-def setAcceptNewline( context ): return context | 0b10
+def setAcceptNewline( context, value: bool ) -> int: return ( context & 0b01 ) | (0b10 if value else 0b00)
+```
 
+This makes the algorithm look a bit more like this:
+
+```py
 class Parser:
-    def readExprPrec(self, outer_prec: int, context) -> Node:
+    def readExprPrec(self, outer_prec: int, context: int) -> Node:
         lhs = self.readPrimaryExpr(context)
         while self.hasMoreInput():
             token = self.peekToken()
@@ -110,3 +117,24 @@ class Parser:
 ```
 
 Inside a heavyweight context, an identifier token immediately followed by a colon-token is classified as a label. Note that 'immediately followed by' means no whitespace between the two tokens, which obviously uses the `FollowedByWhitespace` flag.
+
+## Nodes
+
+The parser returns `Node` objects, which are deliberately modelled on my cut-down version of XML, code-named [MinXML](https://github.com/sfkleach/minxml), which proved very successful in [a previous project](https://github.com/spicery/ginger). They consist of a name, some string-valued attributes and a list of children. Here's the Go version followed by a Python version.
+
+```go
+type Node struct {
+    Name     string            // The name of the node
+    Options  map[string]string // Attributes (name-value pairs)
+    Children []*Node           // Child nodes
+}
+```
+
+```py
+class Node:
+    def __init__(self, name, attrs=None, children=None):
+        self._name = name
+        self._attrs = attrs if attrs is not None else {}
+        self._children = children if children is not None else []
+```
+
