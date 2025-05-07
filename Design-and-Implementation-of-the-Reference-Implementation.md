@@ -120,7 +120,7 @@ Inside a heavyweight context, an identifier token immediately followed by a colo
 
 ## Nodes
 
-The parser returns `Node` objects, which are deliberately modelled on my cut-down version of XML, code-named [MinXML](https://github.com/sfkleach/minxml), which proved very successful in [a previous project](https://github.com/spicery/ginger). They consist of a name, some string-valued attributes and a list of children. Here's the Go version followed by a Python version.
+The parser returns `Node` objects, which are deliberately modelled on my cut-down version of XML, code-named [MinXML](https://github.com/sfkleach/minxml), which proved very successful in [a previous project](https://github.com/spicery/ginger). They consist of a name, some string-valued attributes and a list of children. Here's the Go version followed by a possible Python version.
 
 ```go
 type Node struct {
