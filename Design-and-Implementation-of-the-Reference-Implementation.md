@@ -27,9 +27,9 @@ Monogram distinguishes the following syntactic roles:
 - Heavyweight brackets (a.k.a.) forms which come in opening/closing pairs e.g. `for`, `endfor`
 - Labels e.g. `else:`, `else-if`
 
-These roles are dynamically discovered in these early versions of Monogram.
+These roles are dynamically discovered in Monogram (although future versions will allow static configuration).
 
-# Tokenizer, Classifier, Parser
+# Tokenizer
 
 The monogram tool has a separate tokenization process from parse process. The initial tokenization phase can identify token boundaries but it can only roughly classify the tokens at this stage. In addition we update two flags on the tokens as we go - `PrecedencedByNewline` and `FollowedByWhitespace`. Furthermore the tokenizer keeps precise track of the boundaries (span) of its tokens. Here is the full structure of the token.
 
@@ -56,9 +56,13 @@ type Token struct {
 }
 ```
 
+# Classifier
+
 An intermediate phase is needed to identify the identifiers being used as heavyweight brackets. For example, you cannot know that `def` is a heavyweight bracket matched by `enddef` until you encounter the `enddef`. As a result, the reference implementation makes no attempt to parse-as-it-goes. Instead it reads in the entire input as a string, creates a full array of tokens, classifies the tokens further, and then finally performs a parse.
 
 The intermediate classification pass marks tokens as open/close heavyweight brackets. Additionally it threads all the tokens into a singly-linked list, which simplifies writing predicates that involve look-aheads and the flags. However, even this classification is not entirely final because some classification can only be done in the context of the parse.
+
+# Parser
 
 The parse phase is written as a recursive descent parser with operator precedence at its core. The algorithmic structure for this is shown below in Python:
 
