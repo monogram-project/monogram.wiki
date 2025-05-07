@@ -31,7 +31,30 @@ These roles are dynamically discovered in these early versions of Monogram.
 
 # Tokenizer, Classifier, Parser
 
-The monogram tool has a separate tokenization process from parse process. The initial tokenization phase can identify token boundaries but it can only roughly classify the tokens at this stage. In addition we update two flags on the tokens as we go - `PrecedencedByNewline` and `FollowedByWhitespace`. Furthermore the tokenizer keeps precise track of the boundaries of its tokens.
+The monogram tool has a separate tokenization process from parse process. The initial tokenization phase can identify token boundaries but it can only roughly classify the tokens at this stage. In addition we update two flags on the tokens as we go - `PrecedencedByNewline` and `FollowedByWhitespace`. Furthermore the tokenizer keeps precise track of the boundaries of its tokens. Here is the full structure of the token.
+
+```go
+type Token struct {
+	Type                 TokenType // The type of token (Sign, Bracket, etc.)
+	SubType              uint8     // The specific subtype of the token (if any)
+	Text                 string    // The raw text of the token
+	Specifier            string    // The specifier for the token (if any)
+	Span                 Span      // The span of the token in the source code
+	PrecededByNewline    bool      // New field to indicate if the token is preceded by a newline
+	FollowedByWhitespace bool      // New field to indicate if the token is followed by whitespace
+	EscapeSeen           bool      // New field to indicate if an escape sequence was seen
+	IsMultiLine          bool      // New field to indicate if the token is a multi-line string
+	QuoteRune            rune      // New field to indicate the quote rune for strings
+	NextToken            *Token    // The next token in the chain
+
+	SubTokens []*Token // Subtokens for interpolated string tokens
+
+	// Cache for precedence
+	precValue int  // Cached precedence value
+	precValid bool // Indicates if the precedence has been computed
+	errFlag   bool // Cached error flag for precedence validity
+}
+```
 
 An intermediate phase is needed to identify the identifiers being used as heavyweight brackets. For example, you cannot know that `def` is a heavyweight bracket matched by `enddef` until you encounter the `enddef`. As a result, the reference implementation makes no attempt to parse-as-it-goes. Instead it reads in the entire input as a string, creates a full array of tokens, classifies the tokens further, and then finally performs a parse.
 
