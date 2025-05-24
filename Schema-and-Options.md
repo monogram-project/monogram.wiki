@@ -29,10 +29,39 @@ datatype Permission<T> = Allowed(T) | Forbidden(T)
 
 ## Functions with Pattern Matching
 
-An alternative approach is to use a functional language to apply restrictions to the parsed result. The concept is to implement a top-level predicate function (e.g. `valid`) that takes the AST as an argument and returns Pass or Fail, where Fail contains a description of the issue.
+An alternative approach is to use a functional language to apply restrictions to the parsed result. What follows here is a sketch of the general concept - it is not a specific proposal. And the functional language is pseudo-code and not a real programming language. The concept is to implement a top-level predicate function (e.g. `valid`) that takes the AST as an argument and returns Pass or Fail, where Fail contains a description of the issue.
 
 ```
-datatype Result = Pass | Fail(message=String, culpits=List<(name=string, value=string)>])
+# The culprits are name-value pairs in the form of a named-tuple.
+datatype Result = Pass | Fail(message: String, culprit: Term)
+```
+
+The abstract syntax tree would be represented as a tagged-datatype where the attributes and children were available as lists for matching.
+
+```
+datatype Attribute = Kind | Separator | Value | ...
+type AttributePair = (Attribute, String)
+type Description = /* An opaque type available to the system for generating good error messages */
+
+# Contents are another named-tuple.
+type Contents = (attributes: List<AttributePair>, children: List<Term>, description: Description)
+
+# A tagtype is a special algebraic datatype where the constructors all share exactly the 
+# same content-type. As a consequence unwrapping (deconstructing) the value yields a 
+# single type, so is automatically available.
+tagtype Term<Contents> = Form | Number | ...
+
+# And a handy service function that gets the children from a term.
+children(term) => unwrap(term).children
+```
+
+This design allows for easy recursion. For example to disallow brackets as function-application, you could write:
+```
+# The '=' sign allows for keeping hold of the whole variable as well as the deconstructed parts.
+# The '?' sign is for further qualifying matches and is read as "where".
+valid(term = Apply(attrs, kids)) ? Brackets.in(attrs) => Fail('Brackets cannot be used like an index').culprit(term)
+# The `all` function applies its first argument to all the elements of the second argument.
+valid(term) => valid.all(children(term))
 ```
 
 # Extensions
@@ -40,7 +69,7 @@ datatype Result = Pass | Fail(message=String, culpits=List<(name=string, value=s
 Extensions make alterations to the grammar that preserve the basic structure whilst keeping the core structure of paired delimiters-with-interior-labels plus operator precedence. The kind of extensions that I have in mind are:
 
 - Specifying operator precedence, e.g. `Map<Regex, Float>`, range 0 to 1
-- Specifying prefix syntax forms, e.g. `Map<Regex, Option<Set<Label>>>`. 
+- Specifying prefix syntax forms, e.g. `Map<Regex, Optionkey <Set<Label>>>`. 
   - These would not require `!` as a marker but equally would prevent them used as a form-pair.
 - Specifying form-pairs such as `begin/end` rather than just `let/endblock` e.g. `Map<RegEx, Record<sub=Substitution, alpha=Set<Label>, beta=Set<Label>>`
   - The `alpha` set are labels like `else-if`
