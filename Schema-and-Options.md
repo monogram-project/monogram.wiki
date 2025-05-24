@@ -68,10 +68,11 @@ valid(term) => valid.all(children(term))
 
 Extensions make alterations to the grammar that preserve the basic structure whilst keeping the core structure of paired delimiters-with-interior-labels plus operator precedence. The kind of extensions that I have in mind are:
 
-- Specifying operator precedence, e.g. `Map<Regex, Float>`, range 0 to 1
-- Specifying prefix syntax forms, e.g. `Map<Regex, Optionkey <Set<Label>>>`. 
+- Specifying operator precedence, e.g. `List<(Regex, Float)>`, range 0 to 1
+  - Includes infix identifiers and their precedence
+- Specifying prefix syntax forms and their labels, e.g. `List<Regex, Set<RegEx>>`. 
   - These would not require `!` as a marker but equally would prevent them used as a form-pair.
-- Specifying form-pairs such as `begin/end` rather than just `let/endblock` e.g. `Map<RegEx, Record<sub=Substitution, alpha=Set<Label>, beta=Set<Label>>`
+- Specifying form-pairs and their labels such as `begin/end` rather than just `let/endblock` e.g. `List<RegEx, Record<sub=RegExSubstitution, alpha=Set<Label>, beta=Set<Label>>`
   - The `alpha` set are labels like `else-if`
   - The `beta` set are labels like `else:`
   - Explicitly listed labels would not need a trailing `:` and would be restricted to their assigned form-pair.
