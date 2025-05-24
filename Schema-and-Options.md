@@ -7,8 +7,11 @@ The first section of these notes explore possible options for restricting the al
 The key characteristic of a restriction is that every text can be parsed as unrestricted Monogram with the same result. However, not all texts are allowed. The features I would like to support are:
 
 - Allowed and forbidden operators
-  - Allowed e.g. by List<Regex>, default `.*`
-  - Forbidden e.g. by List<RegEx>, default `$^`
+  - Allowed e.g. by List<Regex>, default `[⫽.*⫽]`
+  - Forbidden e.g. by List<RegEx>, default `[]`
+
+- Allowed and forbidden form-pairs
+  - Allowed e.g. by List<RegEx>, default `[⫽.*⫽]`
 
 
 
