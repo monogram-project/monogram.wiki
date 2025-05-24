@@ -19,13 +19,25 @@ datatype Permission<T> = Allowed(T) | Forbidden(T)
 
 - Allowed and forbidden form-pairs e.g. List<Permission<RegEx>>, default `[Allowed(⫽.*⫽)]`
 
-- Allowed and forbidden labels e.g. List<Record<form=RegEx, labels=Permission<RegEx>>>, default `[(form=⫽.*⫽, labels=Allowed(⫽.*⫽))]`
+- Allowed and forbidden labels e.g. List<Record<form=RegEx, labels=Permission<RegEx>>>, default `[(form: ⫽.*⫽, labels: Allowed(⫽.*⫽))]`
 
 - Allowed and forbidden prefix-brackets e.g. List<Permission<RegEx>>, default `[Allowed(⫽.*⫽)]`
-- Allowed and forbidden separators within prefix-brackets e.g. List<Record<kind=RegEx, separators=Permission<RegEx>>, default `[(kind=⫽.*⫽, separators=[Allowed(⫽.*⫽)])]`
+- Allowed and forbidden separators within prefix-brackets e.g. List<Record<kind: RegEx, separators: Permission<RegEx>>, default `[(kind: ⫽.*⫽, separators: [Allowed(⫽.*⫽)])]`
 
 - Allowed and forbidden apply-brackets e.g. List<Permission<RegEx>>, default `[Allowed(⫽.*⫽)]`
-- Allowed and forbidden separators within apply-brackets e.g. List<Record<kind=RegEx, separators=Permission<RegEx>>, default `[(kind=⫽.*⫽, separators=[Allowed(⫽.*⫽)])]`
+- Allowed and forbidden separators within apply-brackets e.g. List<Record<kind: RegEx, separators: Permission<RegEx>>, default `[(kind: ⫽.*⫽, separators: [Allowed(⫽.*⫽)])]`
+
+### Possible concrete syntax
+
+Using identifiers for categories, `⫽...⫽` for regexs, `[...]` for lists, `(...)` for tuples and prefix `+`/`-` for allowed/forbidden.
+
+```
+# Default
+operator => [ +⫽.*⫽ ]
+
+# Forbid brackets as function-apply
+apply => [ -⫽brackets⫽ ]
+```
 
 ## Functions with Pattern Matching
 
