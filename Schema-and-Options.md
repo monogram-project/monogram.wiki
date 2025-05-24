@@ -4,7 +4,11 @@ The first section of these notes explore possible options for restricting the al
 
 # Restricted Grammer
 
-The key characteristic of a restriction is that every text can be parsed as unrestricted Monogram with the same result. However, not all texts are allowed. The features I would like to support are as follows, with the usual interpretation that to pass an allowed/forbidden pair a symbol MUST be allowed and MUST NOT be forbidden with the tests applied in order. _Note that these regular expressions apply to the names and values in the abstract syntax tree, not the origin text_.  
+The key characteristic of a restriction is that every text can be parsed as unrestricted Monogram with the same result. However, not all texts are allowed.  
+
+## Permission based approach
+
+The features I would like to support are as follows, with the usual interpretation that to pass an allowed/forbidden pair a symbol MUST be allowed and MUST NOT be forbidden with the tests applied in order. _Note that these regular expressions apply to the names and values in the abstract syntax tree, not the origin text_. 
 
 ```
 # Defines a permission
@@ -18,9 +22,18 @@ datatype Permission<T> = Allowed(T) | Forbidden(T)
 - Allowed and forbidden labels e.g. List<Record<form=RegEx, labels=Permission<RegEx>>>, default `[(form=⫽.*⫽, labels=Allowed(⫽.*⫽))]`
 
 - Allowed and forbidden prefix-brackets e.g. List<Permission<RegEx>>, default `[Allowed(⫽.*⫽)]`
+- Allowed and forbidden separators within prefix-brackets e.g. List<Record<kind=RegEx, separators=Permission<RegEx>>, default `[(kind=⫽.*⫽, separators=[Allowed(⫽.*⫽)])]`
 
 - Allowed and forbidden apply-brackets e.g. List<Permission<RegEx>>, default `[Allowed(⫽.*⫽)]`
+- Allowed and forbidden separators within apply-brackets e.g. List<Record<kind=RegEx, separators=Permission<RegEx>>, default `[(kind=⫽.*⫽, separators=[Allowed(⫽.*⫽)])]`
 
+## Functions with Pattern Matching
+
+An alternative approach is to use a functional language to apply restrictions to the parsed result. The concept is to implement a top-level predicate function (e.g. `valid`) that takes the AST as an argument and returns Pass or Fail, where Fail contains a description of the issue.
+
+```
+datatype Result = Pass | Fail(message=String, culpits=List<(name=string, value=string)>])
+```
 
 # Extensions
 
