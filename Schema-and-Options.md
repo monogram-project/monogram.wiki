@@ -4,15 +4,22 @@ The first section of these notes explore possible options for restricting the al
 
 # Restricted Grammer
 
-The key characteristic of a restriction is that every text can be parsed as unrestricted Monogram with the same result. However, not all texts are allowed. The features I would like to support are:
+The key characteristic of a restriction is that every text can be parsed as unrestricted Monogram with the same result. However, not all texts are allowed. The features I would like to support are as follows, with the usual interpretation that to pass an allowed/forbidden pair a symbol MUST be allowed and MUST NOT be forbidden with the tests applied in order. _Note that these regular expressions apply to the names and values in the abstract syntax tree, not the origin text_.  
 
-- Allowed and forbidden operators
-  - Allowed e.g. by List<Regex>, default `[⫽.*⫽]`
-  - Forbidden e.g. by List<RegEx>, default `[]`
+```
+# Defines a permission
+datatype Permission<T> = Allowed(T) | Forbidden(T)
+```
 
-- Allowed and forbidden form-pairs
-  - Allowed e.g. by List<RegEx>, default `[⫽.*⫽]`
+- Allowed and forbidden operators e.g. List<Permission<RegEx>>, default `[Allowed(⫽.*⫽)]`
 
+- Allowed and forbidden form-pairs e.g. List<Permission<RegEx>>, default `[Allowed(⫽.*⫽)]`
+
+- Allowed and forbidden labels e.g. List<Record<form=RegEx, labels=Permission<RegEx>>>, default `[(form=⫽.*⫽, labels=Allowed(⫽.*⫽))]`
+
+- Allowed and forbidden prefix-brackets e.g. List<Permission<RegEx>>, default `[Allowed(⫽.*⫽)]`
+
+- Allowed and forbidden apply-brackets e.g. List<Permission<RegEx>>, default `[Allowed(⫽.*⫽)]`
 
 
 # Extensions
